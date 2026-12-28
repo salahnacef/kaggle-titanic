@@ -1,8 +1,8 @@
 # Titanic survival prediction
 
-I wanted to predict who survived the Titanic. I used accuracy, the share of passengers whose outcomes I predicted correctly.
+This project uses XGBoost to predict passenger survival in Kaggle’s Titanic competition. The best model achieved 83.05% accuracy in five-fold cross-validation and a Kaggle score of 0.77511.
 
-I worked with an AI assistant. I chose what to try and ran the code. The assistant explained the ideas and wrote the code.
+An AI assistant explained the methods and wrote the code. The project author chose the experiments and ran the scripts.
 
 ## How to run
 
@@ -23,11 +23,11 @@ python src/04_best_model.py
 
 The last script writes `submission.csv`.
 
-## Results from my original runs
+## Results from the original runs
 
 | Model | Mean accuracy (5-fold CV) | Kaggle accuracy |
 | :--- | ---: | ---: |
-| First baseline (70% of the training data) | Not measured | 0.76555 |
+| Baseline (70% of the training data) | Not measured | 0.76555 |
 | XGBoost reference (all training data) | 0.8283 | 0.76076 |
 | + Title | 0.8282 | Not submitted |
 | + Title + age by title | 0.8249 | 0.75837 |
@@ -37,21 +37,21 @@ The last script writes `submission.csv`.
 | + UpperBoy + LargeFamily | 0.8294 | 0.77272 |
 | + UpperBoy + name words | Not recorded | 0.77272 |
 
-## How I got to my best model
+## From error analysis to the best model
 
-I started with a baseline, then looked at where the model made mistakes. In `train.csv`, I noticed that all 12 boys with the title “Master” in first or second class survived.
+The baseline used passenger class, sex, age, and two counts of relatives aboard. A breakdown of cross-validation errors by sex and class showed the most mistakes among third-class women (53 of 144) and first-class men (43 of 122).
 
-I added a feature called `UpperBoy`. It equals 1 if the passenger’s name contains `Master.` and they traveled in first or second class. Otherwise, it equals 0. The feature uses only the passenger’s name and class. It never uses the survival label.
+In the training data, all 12 boys with the title “Master” in first or second class survived. This observation led to a new feature, `UpperBoy`. It equals 1 when the passenger’s name contains `Master.` and the passenger traveled in first or second class. Otherwise, it equals 0. The feature uses only the passenger’s name and class.
 
-## What I learned
+## Key findings
 
-- I trust cross-validation more than a single small validation set because I can see how the model performs on several different splits.
-- When I change one thing at a time, I can tell what helped.
+- Five-fold cross-validation gives a more reliable estimate of accuracy than a single small validation set.
+- Changing one feature at a time makes it easier to tell which changes helped.
 - The median and the trimmed mean are less sensitive to extreme values than the ordinary mean.
-- I learned to use only the training split to calculate values for filling in missing data. This prevents data leakage.
-- My ensemble tied the simpler model’s Kaggle score of 0.77511.
-- Several features that made sense to me gave no clear improvement.
+- Calculating fill values from the training split alone prevents information from the validation or test set from leaking into training.
+- The ensemble tied the simpler XGBoost model on Kaggle. Both scored 0.77511.
+- Adding titles, cabin availability, or a large-family indicator gave no clear improvement.
 
 ## Limits
 
-Only a few passengers separate my Kaggle scores. I also chose `UpperBoy` after looking at the training data. The gain is encouraging, but I need more evidence to know whether it will hold up on new data.
+The differences between Kaggle scores amount to only a few passengers. The pattern behind `UpperBoy` came from the same training data used for cross-validation. The small gain may not hold up on new data.
